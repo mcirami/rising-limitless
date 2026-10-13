@@ -298,7 +298,11 @@ class Bonus
     private function queryUsersBonuses()
     {
         $db = \LeadMax\TrackYourStats\Database\DatabaseConnection::getInstance();
-        $sql = "SELECT * FROM bonus INNER JOIN user_has_bonus ON user_id = :userID  AND bonus_id = bonus.id GROUP BY bonus.id, user_has_bonus.user_id";
+        // Duplicate assignments must not award a bonus twice; replication IDs are not bonus data.
+        $sql = "SELECT DISTINCT bonus.*, user_has_bonus.bonus_id, user_has_bonus.user_id
+                FROM bonus
+                INNER JOIN user_has_bonus ON user_has_bonus.bonus_id = bonus.id
+                WHERE user_has_bonus.user_id = :userID";
         $prep = $db->prepare($sql);
         $prep->bindParam(":userID", $this->userID);
         $prep->execute();
