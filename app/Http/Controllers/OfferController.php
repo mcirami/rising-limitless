@@ -85,6 +85,11 @@ class OfferController extends Controller
 		}
 		$urls = $urls->pluck('url')->toArray();
 		$data['urls'] = $urls;
+		$data['landingUrls'] = $company->landingUrls()->where('status', 1)->orderBy('id')->get();
+		$data['selectedLandingUrl'] = $data['landingUrls']->firstWhere('id', (int) request('lander'));
+		if (!$data['selectedLandingUrl']) {
+			$data['selectedLandingUrl'] = $data['landingUrls']->first();
+		}
 
 
 		$status = request('showInactive', 0) == 1 ? 0 : 1;

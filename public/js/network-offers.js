@@ -69,6 +69,10 @@
     if (domain) domain.addEventListener('change', function () {
         var url = new URL(window.location.href); url.searchParams.set('url', domain.value); window.location.assign(url.href);
     });
+    var lander = document.querySelector('[data-offer-lander]');
+    if (lander) lander.addEventListener('change', function () {
+        var url = new URL(window.location.href); url.searchParams.set('lander', lander.value); window.location.assign(url.href);
+    });
     document.addEventListener('click', function (event) {
         var deletion = event.target.closest('[data-delete-offer]');
         if (deletion && !window.confirm('Are you sure you want to delete this offer? This cannot be undone.')) event.preventDefault();

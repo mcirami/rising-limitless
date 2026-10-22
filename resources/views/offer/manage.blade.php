@@ -39,9 +39,21 @@
         <div class="rl-metric is-purple"><span class="rl-metric-label">Offer Types</span><strong>{{ $availableTypes->count() }}</strong><small>{{ $availableTypes->map(fn($type) => $typeNames[$type] ?? 'Other')->implode(' · ') ?: 'No offers available' }}</small></div>
     </div>
     @if($isAgent)
-        <div class="rl-card rl-card-body"><label for="offer-domain">Tracking domain</label><select id="offer-domain" data-offer-domain>
-            @foreach($urls as $index => $domain)<option value="{{ $index }}" @selected($domain === $offerDomain)>{{ $domain }}</option>@endforeach
-        </select><p class="rl-note">Copy your offer link below. Add up to five tracking variables: sub1, sub2, sub3, sub4, and sub5.</p></div>
+        <div class="rl-card rl-card-body">
+            <div class="rl-landing-selects">
+                <div><label for="offer-domain">Tracking domain</label><select id="offer-domain" data-offer-domain>
+                    @foreach($urls as $index => $domain)<option value="{{ $index }}" @selected($domain === $offerDomain)>{{ $domain }}</option>@endforeach
+                </select></div>
+                <div><label for="lander-url">Lander URLs</label><select id="lander-url" data-offer-lander @disabled($landingUrls->isEmpty())>
+                    @forelse($landingUrls as $landingUrl)
+                        <option value="{{ $landingUrl->id }}" @selected($selectedLandingUrl->id === $landingUrl->id)>{{ $landingUrl->url }}</option>
+                    @empty
+                        <option>No active Lander URLs</option>
+                    @endforelse
+                </select></div>
+            </div>
+            <p class="rl-note">Copy your offer link below. Add up to five tracking variables: sub1, sub2, sub3, sub4, and sub5.</p>
+        </div>
     @endif
     <section class="rl-card" data-offer-table>
         <div class="rl-toolbar">
@@ -77,12 +89,19 @@
                         $countryInfo = $offerCountries[$offer->idoffer] ?? \App\Support\OfferCountryBadges::present($name);
                         $payout = (float) ($isAgent ? data_get($offer, 'pivot.payout', 0) : $offer->payout);
                         $trackingLink = 'https://' . preg_replace('#^https?://#', '', rtrim($offerDomain, '/')) . '/?repid=' . $session::userID() . '&offerid=' . $offer->idoffer . '&sub1=';
+                        $landingLink = $isAgent && $selectedLandingUrl
+                            ? \LeadMax\TrackYourStats\Offer\LandingLink::build($selectedLandingUrl->url, $session::userID(), $offer->idoffer)
+                            : null;
                     @endphp
                     <tr data-offer-row data-name="{{ $countryInfo['name'] }}" data-search="{{ $name . ' ' . $offer->idoffer . ' ' . $offer->campaign_name . ' ' . implode(' ', array_keys($countryInfo['countries'])) . ' ' . implode(' ', $countryInfo['countries']) }}" data-type="{{ $offer->offer_type }}" @if($showPayout) data-payout="{{ $payout }}" @endif data-created="{{ $offer->offer_timestamp }}">
                         <td>
                             <span class="rl-offer-id is-leading">#{{ $offer->idoffer }}</span>
                             <span class="rl-offer-name">{{ $countryInfo['name'] }}</span>
                             @include('offer.partials.country-meta', ['showOfferId' => false, 'countryLabel' => 'Available GEOs', 'agentLayout' => true])
+                            @if($isAgent)
+                                <div class="rl-offer-tracking"><span>Offer Link:</span><code>{{ $trackingLink }}</code></div>
+                                @if($landingLink)<div class="rl-offer-tracking"><span>Lander URL:</span><code>{{ $landingLink }}</code></div>@endif
+                            @endif
                         </td>
                         @if($isAdmin || $isGod)<td><span class="rl-advertiser-name">{{ $offer->campaign_name ?: '—' }}</span></td>@endif
                         @if($showAccess)<td><a class="rl-button" href="{{ $contextUrl('/offer_access.php?id=' . $offer->idoffer) }}"><i class="fas fa-lock" aria-hidden="true"></i> Affiliate Access</a></td>@endif
