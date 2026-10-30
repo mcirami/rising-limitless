@@ -1,7 +1,7 @@
 @if($errors->any())
     <div class="rl-form-errors" role="alert"><strong>Please fix the following:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
 @endif
-<form action="{{ $action }}" method="post" enctype="multipart/form-data">
+<form class="announcement-form" action="{{ $action }}" method="post" enctype="multipart/form-data">
     @csrf
     @if(($method ?? 'POST') !== 'POST') @method($method) @endif
     <div class="rl-form-field"><label for="announcement-title">Title <span aria-hidden="true">*</span></label><input id="announcement-title" name="title" type="text" maxlength="150" value="{{ old('title', $announcement->title ?? '') }}" placeholder="e.g. New offer live — TechGear Pro" required></div>
@@ -10,7 +10,12 @@
             <label class="{{ $type[1] }}"><input type="radio" name="type" value="{{ $value }}" @checked(old('type', $announcement->type ?? 'new_offer') === $value) required><span aria-hidden="true"></span>{{ $type[0] }}</label>
         @endforeach
     </fieldset>
-    <div class="rl-form-field"><label for="announcement-body">Announcement Text <span aria-hidden="true">*</span></label><textarea id="announcement-body" name="body" rows="7" maxlength="10000" placeholder="Write your announcement here…" required>{{ old('body', $announcement->body ?? '') }}</textarea></div>
+    <div class="rl-form-field">
+        <label id="announcement-body-label" for="announcement-body">Announcement Text <span aria-hidden="true">*</span></label>
+        <textarea id="announcement-body" name="body" rows="7" required>{{ old('body', $announcement->body ?? '') }}</textarea>
+        <input type="hidden" name="body_format" id="announcement-body-format" value="{{ old('body_format', $announcement->body_format ?? 'plain') }}">
+        @include('announcements.partials.editor')
+    </div>
     <div class="rl-form-field"><label for="announcement-attachment">Attachment <small>(optional)</small></label>
         @if(isset($announcement) && $announcement->hasAttachment())
             <div class="rl-current-attachment"><span><i class="fas fa-paperclip" aria-hidden="true"></i> {{ $announcement->attachment_name }}</span><a href="{{ route('announcements.attachment', $announcement) }}">Download</a></div>

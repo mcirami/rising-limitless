@@ -540,3 +540,21 @@ body.rl-app .rl-traffic-table tfoot td{font-weight:700}
 .rl-offer-tracking{margin-top:10px;font-size:12px}
 .rl-offer-tracking span{display:block;color:var(--rl-muted)}
 .rl-offer-tracking code{display:block;white-space:normal;overflow-wrap:anywhere;font-size:12px}
+
+/* Announcement rich text editor and rendered content. */
+.announcement-body,.announcement-form .ql-editor{font-size:16px;line-height:1.5}
+.announcement-body p{margin:0;min-height:1.5em}
+.announcement-form .ql-editor{min-height:200px;max-height:500px;overflow-y:auto;color:#434957;background:#fff}
+.announcement-form .ql-toolbar{border-radius:6px 6px 0 0;background:#fff}
+.announcement-form .ql-container{border-radius:0 0 6px 6px}
+.announcement-form .ql-editor:focus{outline:2px solid #129c63;outline-offset:-2px}
+.announcement-form .ql-picker.ql-font{width:155px}
+.announcement-form .ql-picker.ql-font .ql-picker-label::before,.announcement-form .ql-picker.ql-font .ql-picker-item::before,
+.announcement-form .ql-picker.ql-size .ql-picker-label::before,.announcement-form .ql-picker.ql-size .ql-picker-item::before{content:attr(data-label)}
+.announcement-form #announcement-text-help{font-size:13px;margin-top:8px}
+.announcement-form #announcement-text-error{color:#b42318;margin-top:8px}
+.announcement-form [hidden]{display:none!important}
+.announcement-body img,.announcement-form .ql-editor img{max-width:100%;height:auto;vertical-align:middle}
+.announcement-gif-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:10px 0;font-size:13px}
+.announcement-form #announcement-insert-gif{width:auto;height:auto;padding:8px 12px;border:1px solid #dce1eb;border-radius:4px;background:#fff;color:#434957;font:inherit;cursor:pointer}
+.announcement-form #announcement-insert-gif:disabled{opacity:.6;cursor:wait}

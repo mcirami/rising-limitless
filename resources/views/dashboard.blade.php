@@ -16,7 +16,7 @@
             <article class="rl-announcement {{ $announcement->is_pinned ? 'is-pinned' : '' }}">
                 <div class="rl-announcement-meta"><span class="rl-announcement-type {{ $typeClasses[$announcement->type] ?? 'is-info' }}">{{ $announcement->typeLabel() }}</span>@if($announcement->is_pinned)<span class="rl-pin"><i class="fas fa-thumbtack" aria-hidden="true"></i> Pinned</span>@endif<time datetime="{{ $announcement->created_at->toIso8601String() }}">{{ $announcement->created_at->format('M j, Y') }}</time></div>
                 <h3>{{ $announcement->title }}</h3>
-                <p>{!! nl2br(e($announcement->body)) !!}</p>
+                <div class="announcement-body">{!! $announcement->bodyHtml() !!}</div>
                 @if($announcement->hasAttachment())<div class="rl-announcement-attachment"><span><i class="fas fa-paperclip" aria-hidden="true"></i> {{ $announcement->attachment_name }}</span><a class="rl-button" href="/announcements/{{ $announcement->id }}/attachment"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Open Attached</a></div>@endif
             </article>
         @empty

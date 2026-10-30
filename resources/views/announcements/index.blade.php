@@ -12,10 +12,10 @@
                 <thead><tr><th>Title</th><th>Type</th><th>Text</th><th>Actions</th></tr></thead>
                 <tbody>
                 @forelse($announcementList as $announcement)
-                    <tr data-announcement-row data-search="{{ $announcement->title.' '.$announcement->typeLabel().' '.$announcement->body }}">
+                    <tr data-announcement-row data-search="{{ $announcement->title.' '.$announcement->typeLabel().' '.\App\Support\AnnouncementText::plain($announcement->bodyHtml()) }}">
                         <td><strong>{{ $announcement->title }}</strong>@if($announcement->is_pinned)<span class="rl-announcement-pin"><i class="fas fa-thumbtack" aria-hidden="true"></i> Pinned</span>@endif</td>
                         <td><span class="rl-announcement-type {{ 'is-'.str_replace('_', '-', $announcement->type) }}">{{ $announcement->typeLabel() }}</span></td>
-                        <td class="rl-announcement-text">{{ $announcement->body }}</td>
+                        <td class="rl-announcement-text">{{ \App\Support\AnnouncementText::plain($announcement->bodyHtml()) }}</td>
                         <td class="action_column"><a class="btn btn-sm" href="{{ route('announcements.edit', $announcement) }}">Edit</a><form class="rl-inline-delete" action="{{ route('announcements.destroy', $announcement) }}" method="post" onsubmit="return confirm('Delete this announcement? This cannot be undone.');">@csrf @method('DELETE')<button class="btn btn-sm btn-danger" type="submit">Delete</button></form></td>
                     </tr>
                 @empty

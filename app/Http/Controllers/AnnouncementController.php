@@ -133,12 +133,59 @@ class AnnouncementController extends Controller
         );
     }
 
+    public function uploadGif(Request $request)
+    {
+        // Keep the original field name compatible with already-open editor pages.
+        $request->validate(['gif' => ['required', 'file', 'mimetypes:image/gif,image/jpeg,image/png,image/webp', 'max:10240']]);
+        $file = $request->file('gif');
+        $dimensions = @getimagesize($file->getRealPath());
+        $extensions = [IMAGETYPE_GIF => 'gif', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
+        if (!$dimensions || !isset($extensions[$dimensions[2]])) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['gif' => 'Please choose a valid GIF, JPEG, PNG, or WebP image.']);
+        }
+        $filename = Str::uuid().'.'.$extensions[$dimensions[2]];
+        // Store the original bytes so animated GIFs retain all frames.
+        $path = $file->storeAs('announcements/media', $filename, 'local');
+        abort_unless($path, 500, 'The image could not be uploaded. Please try again.');
+
+        return response()->json(['url' => route('announcements.gif', ['filename' => $filename], false)], 201);
+    }
+
+    public function gif(string $filename): StreamedResponse
+    {
+        abort_unless(preg_match('/^[a-f0-9-]{36}\.(gif|jpg|png|webp)$/D', $filename), 404);
+        $disk = Storage::disk('local');
+        $path = 'announcements/media/'.$filename;
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path, $filename, [
+            'Content-Type' => ['gif' => 'image/gif', 'jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][pathinfo($filename, PATHINFO_EXTENSION)],
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, max-age=86400',
+        ], 'inline');
+    }
+
     private function validateAnnouncement(Request $request, bool $editing = false): array
     {
         return $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'type' => ['required', Rule::in(Announcement::TYPES)],
-            'body' => ['required', 'string', 'max:10000'],
+            'body_format' => ['nullable', Rule::in(['plain', 'html'])],
+            'body' => ['bail', 'required', 'string', 'max:60000', function ($attribute, $value, $fail) use ($request) {
+                if (strlen($value) > 60000) {
+                    $fail('The announcement is too large. Reduce its text or formatting.');
+                    return;
+                }
+                $html = $request->input('body_format') === 'html'
+                    ? \App\Support\AnnouncementText::sanitize($value) : '';
+                $text = $html !== '' ? \App\Support\AnnouncementText::plain($html) : ($request->input('body_format') === 'html' ? '' : $value);
+                if (preg_match('/^[\s\p{Z}\x{200B}\x{FEFF}]*$/u', $text) && !str_contains($html, '<img ')) {
+                    $fail('The announcement text is required.');
+                }
+                if (mb_strlen($text) > 10000) {
+                    $fail('The announcement text may not exceed 10,000 characters.');
+                }
+            }],
             'attachment' => ['nullable', 'file', 'max:10240'],
             'is_pinned' => ['nullable', 'boolean'],
             'remove_attachment' => [$editing ? 'nullable' : 'prohibited', 'boolean'],
@@ -150,7 +197,9 @@ class AnnouncementController extends Controller
         return [
             'title' => $data['title'],
             'type' => $data['type'],
-            'body' => $data['body'],
+            'body' => ($data['body_format'] ?? 'plain') === 'html'
+                ? \App\Support\AnnouncementText::sanitize($data['body']) : $data['body'],
+            'body_format' => $data['body_format'] ?? 'plain',
             'is_pinned' => $request->boolean('is_pinned'),
         ];
     }

@@ -66,8 +66,10 @@ Route::group(['middleware' => 'legacy.auth'], function () {
     });
     Route::get('dashboard', [DashboardController::class, 'home']);
     Route::get('account', [DashboardController::class, 'account']);
+    Route::get('announcements/media/{filename}', [\App\Http\Controllers\AnnouncementController::class, 'gif'])->name('announcements.gif');
     Route::get('announcements/{announcement}/attachment', [\App\Http\Controllers\AnnouncementController::class, 'download'])->name('announcements.attachment');
     Route::middleware(['role:0,1', 'permissions:' . Permissions::CREATE_ANNOUNCEMENTS])->group(function () {
+        Route::post('announcements/media', [\App\Http\Controllers\AnnouncementController::class, 'uploadGif'])->middleware('throttle:20,1')->name('announcements.upload-gif');
         Route::get('announcements', [\App\Http\Controllers\AnnouncementController::class, 'index'])->name('announcements.index');
         Route::get('announcements/create', [\App\Http\Controllers\AnnouncementController::class, 'create'])->name('announcements.create');
         Route::post('announcements', [\App\Http\Controllers\AnnouncementController::class, 'store'])->name('announcements.store');

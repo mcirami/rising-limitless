@@ -38,6 +38,7 @@ $app['router']->get('/announcements/{announcement}/edit', fn () => null)->name('
 $app['router']->put('/announcements/{announcement}', fn () => null)->name('announcements.update');
 $app['router']->delete('/announcements/{announcement}', fn () => null)->name('announcements.destroy');
 $app['router']->get('/announcements/{announcement}/attachment', fn () => null)->name('announcements.attachment');
+$app['router']->post('/announcements/media', fn () => null)->name('announcements.upload-gif');
 $app['router']->getRoutes()->refreshNameLookups();
 $company = new Company();
 $company->subDomain = 'risinglimitless';
