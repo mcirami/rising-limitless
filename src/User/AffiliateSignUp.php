@@ -20,6 +20,7 @@ class AffiliateSignUp
 
 
     const IDLE = "IDLE";
+    const REGISTRATION_CLOSED = "REGISTRATION_CLOSED";
     const SUCCESS = "SUCCESS";
     const DATABASE_ERROR = "DATABASE_ERROR";
     const USERNAME_OR_EMAIL_EXISTS = "USERNAME_OR_EMAIL_EXISTS";
@@ -34,19 +35,7 @@ class AffiliateSignUp
 
     public function __construct()
     {
-        if ($this->checkRequiredFields()) {
-            if ($this->userNameOrEmailExists($_POST["tys_username"], $_POST["tys_email"]) == false) {
-                if ($this->registerUser()) {
-                    $this->setResult(self::SUCCESS);
-                } else {
-                    $this->setResult(self::DATABASE_ERROR);
-                }
-            } else {
-                $this->setResult(self::USERNAME_OR_EMAIL_EXISTS);
-            }
-
-        }
-
+        $this->setResult(self::REGISTRATION_CLOSED);
     }
 
 
@@ -94,61 +83,8 @@ class AffiliateSignUp
 
     public function registerUser()
     {
-
-        $user_name = $_POST["tys_username"];
-        $password = password_hash($_POST["tys_password"], PASSWORD_DEFAULT);
-
-        $firstName = $this->getP("tys_first_name");
-        $lastName = $this->getP("tys_last_name");
-        $skype = $this->getP("tys_skype");
-        $company_name = $this->getP("tys_company_name");
-
-		if ($this->getP("mid") != "") {
-			$mid = intval($this->getP("mid"));
-			$status = 1;
-		} else {
-			$mid = 1;
-			$status = 0;
-		}
-
-        $email = $_POST["tys_email"];
-
-        $timestamp = date("Y-m-d H:i:s");
-
-        $sql = "
-INSERT INTO rep (first_name, last_name, email, user_name, password, status, referrer_repid, rep_timestamp, lft,rgt, skype, company_name) VALUES(:first_name, :last_name, :email, :user_name, :password, :status, :mid, :date, 0,0, :skype, :company_name);
-";
-
-        $db = \LeadMax\TrackYourStats\Database\DatabaseConnection::getInstance();
-
-        $prep = $db->prepare($sql);
-
-
-        $prep->bindParam(":first_name", $firstName);
-        $prep->bindParam(":last_name", $lastName);
-        $prep->bindParam(":email", $email);
-        $prep->bindParam(":user_name", $user_name);
-        $prep->bindParam(":password", $password);
-        $prep->bindParam(":status", $status);
-        $prep->bindParam(":mid", $mid);
-        $prep->bindParam(":date", $timestamp);
-        $prep->bindParam(":skype", $skype);
-        $prep->bindParam(":company_name", $company_name);
-	    
-
-        if ($prep->execute()) {
-
-			$id = $db->lastInsertId();
-	        self::notifyUsersOfRegistration($db->lastInsertId());
-
-	        if ($mid != 1) {
-		        \LeadMax\TrackYourStats\User\Create::activateAffiliate( $id, $mid );
-	        }
-
-            return true;
-        } else {
-            return false;
-        }
+        // Staff create accounts through the authenticated account-management flow.
+        return false;
     }
 
     private function userNameOrEmailExists($userName, $email)

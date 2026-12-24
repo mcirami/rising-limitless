@@ -37,9 +37,7 @@
                 @if($canViewPostback)
                     <section class="rl-card"><header class="rl-card-header"><h2><i class="fas fa-link" aria-hidden="true"></i>Postback URL</h2></header><div class="rl-card-body"><div class="rl-link-box"><code>{{ $postBackURL }}</code><button class="rl-button" type="button" data-copy-text="{{ $postBackURL }}">Copy link</button></div><p class="rl-note">Use your network postback URL to report conversions.</p></div></section>
                 @endif
-                @if((int) $userType === 2)
-                    <section class="rl-card"><header class="rl-card-header"><h2><i class="fas fa-user-plus" aria-hidden="true"></i>Your Signup Link</h2></header><div class="rl-card-body"><div class="rl-link-box"><code>{{ $domain . $userId }}</code><button class="rl-button" type="button" data-copy-text="{{ $domain . $userId }}">Copy link</button></div></div></section>
-                @endif
+                
             </div>
         </div>
     </div>
