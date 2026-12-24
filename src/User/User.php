@@ -787,6 +787,29 @@ class User extends Login
     public function Update($redirect_to, $isGod = false)
     {
         $id = post('idrep');
+
+        // Security: authorize the submitted target before applying any account changes.
+        if (post('button')) {
+            $actorId = (int) Session::userID();
+            $targetId = filter_var($id, FILTER_VALIDATE_INT);
+            $pageTargetId = filter_var($_GET['idrep'] ?? $actorId, FILTER_VALIDATE_INT);
+            $actorRole = Session::userType();
+
+            if ($actorId < 1 || $actorRole === false || $targetId === false
+                || $targetId < 1 || $pageTargetId === false || $targetId !== $pageTargetId) {
+                abort(403, 'Account update is not authorized.');
+            }
+
+            if (Privileges::findUserType($targetId) === \App\Privilege::ROLE_GOD
+                && (int) $actorRole !== \App\Privilege::ROLE_GOD) {
+                abort(403, 'Only a God user may change a God account.');
+            }
+
+            if ($targetId !== $actorId
+                && (!Session::permissions() || !Session::permissions()->can('edit_affiliates'))) {
+                abort(403, 'Account update is not authorized.');
+            }
+        }
 		$currentUser = $id ? self::SelectOne($id) : null;
         $first_name = filter_var(post('first_name'), FILTER_SANITIZE_STRING);
         $last_name = filter_var(post('last_name'), FILTER_SANITIZE_STRING);
